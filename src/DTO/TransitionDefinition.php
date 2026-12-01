@@ -146,7 +146,9 @@ class TransitionDefinition extends AbstractWfDto
     }
 
     /**
-     * Resolve somente as referências funcionais de roles.
+     * Resolve somente as referências funcionais de notificação.
+     * - Roles -> Envia para as roles do place de origem e destino da transição, bem como aquelas especificadas em 'append'
+     * - Emails -> Envia para os e-mails especificados no campo 'e-mail'.
      *
      * As repetições são preservadas de propósito: o Workflow V2 não possui uma
      * etapa de deduplicação de destinatários.
@@ -158,6 +160,10 @@ class TransitionDefinition extends AbstractWfDto
     public function resolveNotificationDestinations(WorkflowDefinitionData $graph): array
     {
         $defaultRoles = [];
+
+        $fromPlace = $graph->place($this->from);
+        $defaultRoles = array_merge($defaultRoles, $fromPlace->roles);
+
         foreach ($this->tos as $toPlaceName) {
             $place = $graph->place($toPlaceName);
             if ($place) {
