@@ -153,10 +153,13 @@ class WorkflowObject extends Model
      * 
      * @return Collection<int, FormSubmission>
      */
-    private function viewableSubmissions(WorkflowDefinition $workflowDef): Collection
+    private function viewableSubmissions(): Collection
     { 
+        /** @var WorkflowDefinition */
+        $workflowDef = $this->definition;
+
         /** @var Collection<int, WorkflowHistory> */
-        $fullHist = $this->history;
+        $fullHist = collect($this->history->all());
         $fullHist->sortByDesc('created_at');
         
         /** @var Collection<int, FormSubmission> */
@@ -179,8 +182,7 @@ class WorkflowObject extends Model
         }
 
         // Ordena por dara de criação (mais recente -> mais antiga)
-        $formSubmissions->sortByDesc('created_at');
-        return $formSubmissions;
+        return $formSubmissions->sortByDesc('created_at');
     }
 
     /**
@@ -298,9 +300,11 @@ class WorkflowObject extends Model
         /** @var WorkflowDefinition */
         $workflowDef = $this->definition;
 
-        /** @var WorkflowHistory */
+        /** @var Collection<int, WorkflowHistory> */
         $wfHistory = $this->history;
-        
+
+        $wfHistory->sortByDesc('created_at');
+
         foreach($wfHistory as $history)
         {
             $actLbl = $workflowDef->transition($history['transition_name'])->label;
