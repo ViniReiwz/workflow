@@ -69,7 +69,7 @@ As definições possuem campos bem definidos e especificados, cada um com seu pa
 > Para maiores detalhes de cada campo, veja a [definição de workflow em detalhes](./docs/definicao_workflow_definition.md)
 
 A criação de uma definição é feita através da interface de admnistrador proveniente da biblioteca (canto superior direito).  
-Desta forma, basta seguir a rota `Workflows &rarr; Nova Definição`. A página exibida conterá os campos `Nome`, `Descrição` e `Definição`.  
+Desta forma, basta seguir a rota `Workflows` &rarr; `Nova Definição`. A página exibida conterá os campos `Nome`, `Descrição` e `Definição`.  
 Preencha o Nome e a descrição com os valores correspondentes a `name` e `description` (caso houver este último), e copiar seu .json da definição na área de `Definição`, enviar e pronto ! Sua definição de workflow já está persistida e pronta para ser utilizada.
 
 #### 2. **Exibindo uma definição de workflows**
