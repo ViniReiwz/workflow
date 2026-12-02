@@ -43,6 +43,7 @@ Após a publicação, execute o comando de migração para criar as tabelas nece
 ```bash
 php artisan migrate
 ```
+---
 
 ## Configuração
 
@@ -126,6 +127,12 @@ Através da interface de admnistrador, clique no botão `Remover` na aba de aç�
 Só podem ser removidas:
 - Definições em `Draft`;
 - Definições **Arquivadas** que **não possuem nenhum [objeto de workflow](#workflow-objects) persistido**
+--- 
+
+#### 7. **Gerando o backup de uma definição**
+
+Através da interface de admnistrador, na aba `Backups`, é possível gerar backups para todas as definições de workflow persistidas no sistema atualmente.  
+Da mesma forma, na aba de backups, é possível listar todos os backups existentes de uma definição, e restaurá-los ao clicar em `Restaurar` no registro do backup desejado.
 
 ### Workflow Objects
 
