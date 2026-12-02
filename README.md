@@ -52,6 +52,9 @@ A biblioteca pode ser configurada editando o arquivo `config/uspdev-workflow.php
 ## Uso
 
 ### Workflow Definitions
+
+Uma definição de workflow é a definição estruturada de um fluxo de trabalho que contém locais,a ções e papéis atribuídos para cacda usuário. É a base para o funcionamento do sistema de workflow e necessária para realizar quaisquer tarefas dentro dele.
+
 #### 1. **Criando uma nova definição de workflow**
 
 Crie uma nova definição de workflow, sendo esta formatada como um .json válido.  
