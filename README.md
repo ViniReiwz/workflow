@@ -4,15 +4,14 @@ A biblioteca Workflow facilita o gerenciamento de fluxos de trabalho em aplicaç
 
 ## Features
 
-- Gerenciamento completo de workflows com definições armazenadas em banco de dados;
-- Suporte à biblioteca Symfony Workflow para transições e estados;
+- Gerenciamento completo de workflows com definições e istâncias armazenadas em banco de dados;
 - Integração com Laravel 11 em diante;
 - Representação visual de workflows.
 
-## Installation
+## Instalação
 ### Requisitos prévios
 
-- Pacote graphviz para geração da imagem do workflow ->> `apt install graphviz`
+- Pacote graphviz para gerar a representação visal do workflow: `apt install graphviz`
 
 ### 1. **Instale a biblioteca pelo Composer**
 
@@ -45,195 +44,90 @@ Após a publicação, execute o comando de migração para criar as tabelas nece
 php artisan migrate
 ```
 
-## Configuration
+## Configuração
 
-A biblioteca pode ser configurada editando o arquivo `config/workflow.php`.
+A biblioteca pode ser configurada editando o arquivo `config/uspdev-workflow.php`.
 
-## Usage
+## Uso
 
-### 1. **Criando uma nova definição de workflow**
+### Workflow Definitions
+#### 1. **Criando uma nova definição de workflow**
 
-Utilize o método `Workflow::criarWorkflowDefinition` para criar uma nova definição na tabela `workflow_definitions`. Este método valida os dados enviados e os salva no banco de dados se estiverem corretos.
+Crie uma nova definição de workflow, sendo esta formatada como um .json válido.  
+A biblioteca pressupõe que o usuário deve conhecer bem a definição (ou, ao menos, seu nome) para que a partir deste possa executar as operações.
 
-```php
-use Illuminate\Http\Request;
+As definições possuem campos bem definidos e especificados, cada um com seu papel e funcionalidades distintas.
 
-$workflowData  = [
-    'name' => 'simples', 
-    'description' => 'Fluxo de workflow simples', 
-    'definition' => json_encode([
-        'type' => 'workflow',
-        'title' => 'Workflow simples',
-        'name' => 'simples',
-        'description' => 'Workflow simples de teste',
-        'places' => [
-            'inicio' => [
-                'description' => 'Formulário inicial',
-                'forms' => 'textarea'
-            ],
-            'processamento1' => [
-                'description' => 'Etapa 1 do processo',
-                'forms' => 'textarea'
-            ],
-            'fim' => [
-                'description' => 'Finalizado',
-                'forms' => 'textarea',
-            ]
-        ],
-        'initial_places' => 'inicio',
-        'transitions' => [
-            'tr_inicio_p1' => [
-                'label' => 'Enviar solicitação',
-                'from' => 'inicio',
-                'to' => 'processamento1'
-            ],
-            'tr_p1_fim' => [
-                'label' => 'Finalizar',
-                'from' => 'processamento1',
-                'to' => 'fim'
-            ]
-        ],
-    ]);
-];
+- `name` => Nome da definição, que, a grosso modo, é responsável por identificá-la dentre as demais (**obrigatorio**);
+- `label` => Nome da definição a ser exibido;
+- `descritpion` => Descrição textual do workflow e o que ele representa (opcional);
+- `initial_places (array)` (**obrigatorio**) => Lugares iniciais do fluxo de trabalho
+- `roles` (**obrigatorio**) => Campo contendo a definição de cada uma das roles (papéis) próprios do workflow;
+- `places` (**obrigatorio**) => Campo contendo a definição de cada um dos places do workflow;
+- `transitions` (**obrigatorio**) => Campo contendo a definição de cada uma das transições (ações) que podem ser feitas no fluxo de trabalho.
 
-$request = new Request($workflowData);
+> Para maiores detalhes de cada campo, veja a [definição de workflow em detalhes](./docs/definicao_workflow_definition.md)
 
-Workflow::criarWorkflowDefinition($request);
-```
+A criação de uma definição é feita através da interface de admnistrador proveniente da biblioteca (canto superior direito).  
+Desta forma, basta seguir a rota `Workflows &rarr; Nova Definição`. A página exibida conterá os campos `Nome`, `Descrição` e `Definição`.  
+Preencha o Nome e a descrição com os valores correspondentes a `name` e `description` (caso houver este último), e copiar seu .json da definição na área de `Definição`, enviar e pronto ! Sua definição de workflow já está persistida e pronta para ser utilizada.
 
-### 2. **Exibindo uma definição de workflows**
+#### 2. **Exibindo uma definição de workflows**
 
-Para exibir uma definição de workflow em uma view, utilize o método `Workflow::obterDadosDaDefinicao`. Este método retorna os dados estruturados da definição, incluindo seu estado inicial, transições e caminho da representação visual.
+Ao clicar no nome de uma definição existente, na tela inicial da página de admin do workflow, o usuário é redirecionado para uma visualização da definição refereida. Nesta aba, são exibidos:
 
-```php
-$workflowDefinitionData = Workflow::obterDadosDaDefinicao($definitionName);
+- Todas as roles da definição (e usuários atribuídos à ela);
+- .json da definição;
+- Grafo da definição, sinalizando os places, e transitions (places iniciais são vértices azuis, e os demais são brancos). As arestas indicam o sentido das transições de um place à outro.
 
-$definitionName = $workflowDefinitionData['definitionName'];
-$imagePath = $workflowDefinitionData['path'];
-$formattedJson = $workflowDefinitionData['formattedJson'];
-```
+#### 3. **Editando uma definição de workflow**
 
-Com os dados retornados, você pode exibir o JSON formatado ou a imagem gerada do workflow na interface do usuário.
+É possível, através da interface de admin, editar uma definição existente. É importante ressaltar que, ao editar uma definição, o usuário não sobrescreve os dados da antiga definição no banco de dados, mas sim, persiste uma **nova versão** da definição.
 
-### 3. **Editando uma definição de workflow**
+Por exemplo, suponha a existência de uma definição de nome `workflow_teste`. Na página de admnistrador, seu registro constará como:
 
-Utilize o método `Workflow::atualizarWorkflow` para editar uma definição. Este método também valida os dados enviados e os salva no banco de dados se estiverem corretos.
+|Nome|Versão|...|
+|----|------|---|
+|workflow_teste|1|...|  
+Ao editar esta definição e salvar, ao olhar as definições existentes, deve-se enxergar:
+|Nome|Versão|...|
+|----|------|---|
+|workflow_teste|1|...|
+|workflow_teste|2|...|  
+
+#### 4. **Estados de uma definição**
+
+Uma definição de workflow pode estar em apenas um dos seguintes estados:
+
+- **Publicada**: A definição está ativa;
+- **Draft**: A definição está em "desenvolvimento";
+- **Arquivada**: A definição já não pode mais ser utilizada.
+
+Toda definição, quando criada, é posta no estado de `Draft`. O usuário pode manuelmente publicá-la, tornando seu estao `Publicada` através do botão ao lado do registro da definição na página de admnistrador.  
+
+> Ainda não há maneiras de arquivar uma definição, trabalhando nisso
+
+Apenas **uma única** versão da mesma definição pode estar `Publicada` por vez.
+
+#### 5. **Carregando uma definição**
+
+Quando necessário carregar uma definição dentro do código, pode-se utilizar
 
 ```php
-public function update(Request $request)
-{
-    # Outras validações do update... 
-    # As validações do workflow já estão integradas na biblioteca
-    Workflow::atualizarWorkflow($request);
-    # Outras lógicas do update...
-}
+Workflow::loadDefinition($definitionName, $version);
 ```
+Esta função retorna um objeto da definição de workflow, por seu nome e sua versão.
+> Se `$version` for `null` ou não especificado, retorna a definição daquele grupo que está `publicada`
 
-### 4. **Apagando uma definição de workflow**
+#### 6. **Apagando uma definição de workflow**
 
-Para excluir uma definição, utilize o método `Workflow::deletarDefinicaodeWorkflow`.
+Através da interface de admnistrador, clique no botão `Remover` na aba de ações no registro da definição referida.
 
-```php
-Workflow::deletarDefinicaodeWorkflow($definitionName);
-```
+Só podem ser removidas:
+- Definições em `Draft`;
+- Definições **Arquivadas** que **não possuem nenhum [objeto de workflow](#workflow-objects) persistido**
 
-### 5. **Restaurando uma definição de workflow**
-
-Ao gerar o backup de uma definição, é possível modificá-la através do mesmo e salvar as alterações, ou restaurar versões antigas através do comando `workflow:sync`. 
-O comando pode receber também um caminho na option `--path`, de forma a informar o caminho do arquivo ou diretório em que os .json das definições estão salvos. No caso da option não especificada, o diretório observado é o definido em `WORKFLOW_STORAGE_PATH` no arquivo .env (ou em storage/app/workflowsJson, o diretório padrão definido no arquivo de config)
-
-Dessa forma:
-```bash
-php artisan workflow:sync
-
-php artisan workflow:sync --path=meu/caminho/pro/diretório
-
-php artisan workflow:sync --path=meu/caminho/pro/backup.json
-```
-No caso da sincronização por diretório, o comando restaura os arquivos de .json mais recentemente modificados.
-
-### 6. **Listando as definições de workflows**
-
-Para listar as definições de workflow, utilize o método `Workflow::obterTodosWorkflowDefinitions`. Este método retorna todas as definições de workflow presentes no banco de dados.
-
-```php
-$workflowDefinitions = Workflow::obterTodosWorkflowDefinitions();
-```
-
-Com os dados retornados, você pode exibir o JSON formatado ou a imagem gerada do workflow na interface do usuário.
-
-### 7. **Criando um objeto de workflow**
-
-Para instanciar um novo objeto de workflow baseado em uma definição existente, utilize o método `Workflow::criarWorkflowObject`. Ele inicializa o objeto no estado inicial definido pela configuração.
-
-```php
-$WorkflowObject = Workflow::criarWorkflowObject('pull_requests');
-```
-
-### 8. **Exibindo um objeto de workflow**
-
-Para exibir um objeto de workflow em uma view, utilize o método `Workflow::obterDadosDoObjeto`. Este método retorna os dados estruturados do objeto, incluindo sua definição, transições, formulários, título, atividades e submissões de formulário.
-
-```php
-$workflowObjectData = Workflow::obterDadosDoObjeto($workflowObjectId);
-
-$workflowObject = $workflowObjectData['workflowObject'];
-$workflowDefinition = $workflowObjectData['workflowDefinition'];
-$workflowsTransitions = $workflowObjectData['workflowsTransitions'];
-$formHtml = $workflowObjectData['formHtml'];
-$title = $workflowObjectData['title'];
-$activities = $workflowObjectData['activities'];
-$formSubmissions = $workflowObjectData['formSubmissions'];
-```
-
-### 9. **Exibindo todos os objetos de uma definição**
-
-Para exibir todos os objetos de uma definição de workflow, utilize o método `Workflow::listarWorkflowsdaDefinition`. Este método retorna os objetos de workflow, as transições daquela definição e a própria definição
-
-```php
-$workflowsToDisplay = Workflow::listarWorkflowsdaDefinition($definitionName);
-
-$workflowObjects = $workflowsToDisplay['workflows'];
-$workflowTransitions = $workflowsToDisplay['workflowsTransitions'];
-$workflowDefinition = $workflowsToDisplay['workflowDefinition'];
-```
-
-### 10. **Exibindo todos os objetos criados pelo usuário**
-
-Para exibir todos os objetos criados pelo usuário, utilize o método `Workflow::listarWorkflowsdoUser`. É possível passar um id de usuário como parâmetro, mas se não for fornecido, será utilizado o id do usuário autenticado no sistema. O método retorna os objetos de workflow e os dados do objeto, incluindo estado do dele e sua definição de workflow
-
-```php
-$workflowsToDisplay = Workflow::listarWorkflowsdoUser($id);
-
-$workflowObjects = $workflowsToDisplay['workflows'];
-$workflowData = $workflowsToDisplay['workflowData'];
-```
-
-### 11. **Gerenciando transições de estado**
-
-Utilize o método `Workflow::aplicarTransition` para mudar o estado de um objeto de workflow com base nas transições definidas.
-
-```php
-Workflow::aplicarTransition($workflowObjectId, 'tr_opened_in_review');
-```
-
-Esse método verifica se a transição é válida no estado atual antes de aplicá-la.
-
-### 12. **Apagando um objeto de workflow**
-
-Para excluir um objeto, utilize o método `Workflow::deletarWorkflow`.
-
-```php
-Workflow::deletarWorkflow($workflowObjectId);
-```
-
-### 13. **Enviando um formulário**
-
-Para fazer a submissão de um formulário de um objeto de workflow, utilize o método `Workflow::enviarFormulario`
-
-```php
-Workflow::enviarFormulario($request);
-```
+### Workflow Objects
 
 ## Contributing
 
