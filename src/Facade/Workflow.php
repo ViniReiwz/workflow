@@ -7,8 +7,6 @@ use Illuminate\Support\Facades\Facade;
 /**
  * @method static \Illuminate\Database\Eloquent\Collection obterTodosWorkflowDefinitions()
  * @method static \Illuminate\Database\Eloquent\Collection obterTodosWorkflowObjects()
- * @method static bool verificarFormRequired(string $formName)
- * @method static bool verificarFormParaTransition(string $transition, \Uspdev\Workflow\Models\WorkflowObject $workflowObject, \Uspdev\Workflow\Models\WorkflowDefinition $workflowDefinition)
  * @method static \Uspdev\Workflow\Models\WorkflowObject|null find(\Illuminate\Database\Eloquent\Model $model)
  * @method static \Uspdev\Workflow\Models\WorkflowDefinition|null loadDefinition(string $definitionName, ?int $version = null)
  * @method static \Uspdev\Workflow\Models\WorkflowObject|null start(string $definitionName, \Illuminate\Database\Eloquent\Model $model)
