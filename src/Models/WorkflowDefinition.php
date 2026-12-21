@@ -337,15 +337,6 @@ class WorkflowDefinition extends Model
             ->values();
     }
 
-    /**
-     * Lista todos os objetos de workflow que estão associados a esta definição.
-     * @return Collection<int, WorkflowObject>
-     */
-    public function listObjects()
-    {
-        return WorkflowObject::where('workflow_definition_id', $this->id)->get();
-    }
-
 
     /**
      * Instancia uma definição de workflow, identificada pelo nome e pela versão.
