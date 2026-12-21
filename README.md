@@ -197,6 +197,10 @@ Em uma view da aplicação, realize o seguinte include:
 ```
 Este arquivo contém uma visualização estruturada do objeto de workflow, contendo seu histórico, estado atual, e transições habilitadas. Para executar uma transição (ou seja, alterar o estado do workflow), basta clicar em seu nome na interface e, se necessário, preencher o formulário à ela atrelado.
 
+----
+
+**Para maiores detalhes sobre os métodos de `WorkflowDefinition` e `WorkflowObject`, veja [este arquivo](./docs/classes_e_metodos.md)**
+
 ## Contributing
 
 Contributions are welcome! Please follow these steps to contribute:
