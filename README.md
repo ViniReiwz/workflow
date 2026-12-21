@@ -118,7 +118,7 @@ Apenas **uma única** versão da mesma definição pode estar `Publicada` por ve
 Quando necessário carregar uma definição dentro do código, pode-se utilizar
 
 ```php
-Workflow::loadDefinition($definitionName, $version);
+Workflow::loadDefinition(string $definitionName, int $version);
 ```
 Esta função retorna um objeto da definição de workflow, por seu nome e sua versão.
 > Se `$version` for `null` ou não especificado, retorna a definição daquele grupo que está `publicada`
@@ -138,6 +138,64 @@ Através da interface de admnistrador, na aba `Backups`, é possível gerar back
 Da mesma forma, na aba de backups, é possível listar todos os backups existentes de uma definição, e restaurá-los ao clicar em `Restaurar` no registro do backup desejado.
 
 ### Workflow Objects
+
+#### 1. Instanciando um novo objeto de workflow
+
+Para instanciar um objeto de workflow, é necessário ter duas coisas:
+
+- 1. Nome da definição do workflow a ser instanciado;
+- 2. Model do Laravel (`Illuminate\Database\Eloquent\Model`) que será associado ao objeto de workflow.
+
+Note então que um objeto  de workflow não pode existir individualmente, e deve sempre estar associado à um `Model`, que contenha as informações do contexto em que o workflow opera.
+
+Além disso, o `Model` deve ter um relacionamento `BelongsTo` com `User`, para que a etapa de notificação atue corretamente.
+
+Tendo estes em mão, instancia-se o objeto através do método
+```php
+Workflow::start(string $definitionName, Model $model);
+```
+O método retornará o novo objeto da definição especificada ou nulo (caso for impossível de criar).
+
+> PS: O método `Workflow::start(...)` instancia objetos referentes apenas à versão publicada da definição com nome $definitionName, já que, conceitualmente, apenas estas estão aptas a instanciarem novos objetos.
+
+#### 2. Encontrando um objeto de workflow
+
+Como todo objeto de workflow é atrelado à um `Model`, vindo da aplicação, tendo este em mão, basta fazer
+```php
+Workflow::find(Model $model);
+```
+Dessa forma, o método retorna o objeto de workflow atrelado àquele model (ou `null` se não encontrar).
+
+#### 3. Recuperando dados do objeto
+
+O método 
+```php
+Workflow::getObjectData(WorkflowObject $workflowObject);
+```
+retorna os dados do objeto de workflow, formatados em um array, contendo as seguintes informações, em cada campo, acessado via chave (`array['chave']`)
+
+- **workflowObject**: A instância do objeto em si;
+- **workflowDefinition**: Definição de orgiem do objeto;
+- **workflowTransitions**: Array relacionado às transições do workflow;
+    - `workflowTransitions['all']`: `Collection` com todas as transições;
+    - `workflowTransitions['allowed]`: `Collection` com as transições que o usuário pode executar no momento;
+    - `workflowTransitions['allowedNames']`: Array com nome das transições acima;
+    - `workflowTransitions['currenState']`: Place atual do workflow;
+    - `workflowTransitions['enabled']`: Transições habilitadas (podem ser executadas por alguém, dado o place do objeto);
+    - `workflowTransitions['enabledNames']`: Nome das transições habilitadas;
+- **forms**: Array com o html do formulário e a definição da transição atrelada à ele, acessados em cada item por `['html']` e `['transition']`, respectivamente;
+- **title**: Nome do workflow para exibição;
+- **formSubmissions**: Submissões de formulário realcionadas ao workflow;
+- **orientacaoUsuario**: Orientação para o usuário;
+- **historicoEstados**: Histórico de estados do workflow.
+
+#### 4. Manipulando um objeto de workflow.
+
+Em uma view da aplicação, realize o seguinte include:
+```php
+    @include('uspdev-workflow::object.partials.show-obj-cntnt')
+```
+Este arquivo contém uma visualização estruturada do objeto de workflow, contendo seu histórico, estado atual, e transições habilitadas. Para executar uma transição (ou seja, alterar o estado do workflow), basta clicar em seu nome na interface e, se necessário, preencher o formulário à ela atrelado.
 
 ## Contributing
 
