@@ -245,7 +245,9 @@ class WorkflowDefinition extends Model
      */
     public function draft(): void
     {
-        $this->changeStatusTo(WorkflowStatus::DRAFT);
+        if($this->getRelatedObjects()->isEmpty())
+        { $this->changeStatusTo(WorkflowStatus::DRAFT); }
+        
     }
 
     /**
